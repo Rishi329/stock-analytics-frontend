@@ -100,115 +100,11 @@ export default function OptionsFlow() {
   const [filterSize, setFilterSize] = useState('all');
   const [filterType, setFilterType] = useState('all');
 
-  const [optionsData, setOptionsData] = useState<OptionFlow[]>([
-    {
-      id: '1',
-      symbol: 'AAPL',
-      type: 'call',
-      strike: 185,
-      expiry: '2024-02-16',
-      premium: 3.45,
-      volume: 15000,
-      openInterest: 45000,
-      delta: 0.65,
-      gamma: 0.03,
-      theta: -0.15,
-      vega: 0.25,
-      impliedVolatility: 0.28,
-      sentiment: 'bullish',
-      size: 'whale',
-      timestamp: '2024-01-15T14:30:00Z',
-      spotPrice: 182.52,
-      moneyness: 1.014,
-    },
-    {
-      id: '2',
-      symbol: 'TSLA',
-      type: 'put',
-      strike: 240,
-      expiry: '2024-01-26',
-      premium: 8.20,
-      volume: 8500,
-      openInterest: 12000,
-      delta: -0.45,
-      gamma: 0.02,
-      theta: -0.35,
-      vega: 0.40,
-      impliedVolatility: 0.65,
-      sentiment: 'bearish',
-      size: 'large',
-      timestamp: '2024-01-15T14:25:00Z',
-      spotPrice: 248.50,
-      moneyness: 0.966,
-    },
-    {
-      id: '3',
-      symbol: 'NVDA',
-      type: 'call',
-      strike: 900,
-      expiry: '2024-03-15',
-      premium: 45.80,
-      volume: 3200,
-      openInterest: 8500,
-      delta: 0.72,
-      gamma: 0.001,
-      theta: -0.85,
-      vega: 1.20,
-      impliedVolatility: 0.52,
-      sentiment: 'bullish',
-      size: 'whale',
-      timestamp: '2024-01-15T14:20:00Z',
-      spotPrice: 875.30,
-      moneyness: 1.028,
-    },
-    // Add more mock data...
-  ]);
+  const [optionsData, setOptionsData] = useState<OptionFlow[]>([]);
 
-  const [institutionalData, setInstitutionalData] = useState<InstitutionalActivity[]>([
-    {
-      symbol: 'AAPL',
-      institution: 'Berkshire Hathaway',
-      action: 'buy',
-      shares: 2500000,
-      price: 181.25,
-      value: 453125000,
-      timestamp: '2024-01-15T10:00:00Z',
-      filingType: '13F',
-      significance: 'high',
-    },
-    {
-      symbol: 'GOOGL',
-      institution: 'BlackRock',
-      action: 'sell',
-      shares: 1200000,
-      price: 139.50,
-      value: 167400000,
-      timestamp: '2024-01-15T11:30:00Z',
-      filingType: '4',
-      significance: 'medium',
-    },
-    // Add more mock data...
-  ]);
+  const [institutionalData, setInstitutionalData] = useState<InstitutionalActivity[]>([]);
 
-  const [darkPoolData, setDarkPoolData] = useState<DarkPoolActivity[]>([
-    {
-      symbol: 'AAPL',
-      volume: 8500000,
-      avgPrice: 182.15,
-      timestamp: '2024-01-15T15:00:00Z',
-      percentOfFloat: 0.055,
-      sentiment: 'accumulation',
-    },
-    {
-      symbol: 'MSFT',
-      volume: 3200000,
-      avgPrice: 378.90,
-      timestamp: '2024-01-15T14:45:00Z',
-      percentOfFloat: 0.043,
-      sentiment: 'distribution',
-    },
-    // Add more mock data...
-  ]);
+  const [darkPoolData, setDarkPoolData] = useState<DarkPoolActivity[]>([]);
 
   // Options flow chart
   const optionsFlowChart = useMemo(() => {

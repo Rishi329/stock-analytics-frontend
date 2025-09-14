@@ -207,9 +207,9 @@ class StockDataService {
       }
     }
 
-    // If all providers fail, return mock data as fallback
-    console.error(`All providers failed for ${symbol}, using fallback data`);
-    return this.getFallbackQuote(symbol);
+    // If all providers fail, throw error instead of returning mock data
+    console.error(`All providers failed for ${symbol}`);
+    throw new Error(`Failed to fetch data for ${symbol}`);
   }
 
   // Batch quotes for multiple symbols
@@ -223,7 +223,7 @@ class StockDataService {
         return result.value;
       } else {
         console.error(`Failed to get quote for ${symbols[index]}`);
-        return this.getFallbackQuote(symbols[index]);
+        throw new Error(`Failed to get quote for ${symbols[index]}`);
       }
     });
   }
@@ -304,59 +304,7 @@ class StockDataService {
   }
 
   // Fallback data for when APIs fail
-  private getFallbackQuote(symbol: string): StockQuote {
-    const fallbackPrices: Record<string, number> = {
-      'AAPL': 182.52,
-      'GOOGL': 138.21,
-      'MSFT': 378.85,
-      'TSLA': 248.50,
-      'NVDA': 875.30,
-      'AMZN': 155.89,
-      'META': 489.15
-    };
 
-    const basePrice = fallbackPrices[symbol.toUpperCase()] || 100;
-    const randomChange = (Math.random() - 0.5) * 10;
-    
-    return {
-      symbol: symbol.toUpperCase(),
-      price: Math.round((basePrice + randomChange) * 100) / 100,
-      change: Math.round(randomChange * 100) / 100,
-      changePercent: Math.round((randomChange / basePrice) * 10000) / 100,
-      volume: Math.floor(Math.random() * 50000000) + 10000000,
-      timestamp: new Date().toISOString()
-    };
-  }
-
-  private getFallbackHistoricalData(symbol: string): HistoricalData[] {
-    const data: HistoricalData[] = [];
-    let price = this.getFallbackQuote(symbol).price;
-    
-    for (let i = 252; i >= 0; i--) { // 1 year of trading days
-      const date = new Date();
-      date.setDate(date.getDate() - i);
-      
-      const volatility = 0.02; // 2% daily volatility
-      const change = (Math.random() - 0.5) * 2 * volatility * price;
-      const open = price;
-      const close = price + change;
-      const high = Math.max(open, close) + Math.random() * price * 0.01;
-      const low = Math.min(open, close) - Math.random() * price * 0.01;
-      
-      data.push({
-        date: date.toISOString().split('T')[0],
-        open: Math.round(open * 100) / 100,
-        high: Math.round(high * 100) / 100,
-        low: Math.round(low * 100) / 100,
-        close: Math.round(close * 100) / 100,
-        volume: Math.floor(Math.random() * 50000000) + 5000000
-      });
-      
-      price = close;
-    }
-    
-    return data;
-  }
 
   private getFallbackCompanyInfo(symbol: string): CompanyInfo {
     const companies: Record<string, Partial<CompanyInfo>> = {

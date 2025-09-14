@@ -430,59 +430,59 @@ class RobustStockDataService {
     ];
   }
 
-  // Get historical data (using sample data for now)
+  // Get historical data from backend API
   async getHistoricalData(symbol: string, period = '1y'): Promise<HistoricalData[]> {
-    // For now, return sample historical data
-    // In a real implementation, you would fetch from historical data APIs
-    const endDate = new Date();
-    const startDate = new Date();
-    
-    // Determine date range based on period
-    switch (period) {
-      case '1d':
-        startDate.setDate(endDate.getDate() - 1);
-        break;
-      case '5d':
-        startDate.setDate(endDate.getDate() - 5);
-        break;
-      case '1w':
-        startDate.setDate(endDate.getDate() - 7);
-        break;
-      case '1m':
-        startDate.setMonth(endDate.getMonth() - 1);
-        break;
-      case '3m':
-        startDate.setMonth(endDate.getMonth() - 3);
-        break;
-      case '1y':
-      default:
-        startDate.setFullYear(endDate.getFullYear() - 1);
-        break;
-    }
+    try {
+      const periodMap: { [key: string]: string } = {
+        '1D': '1D',
+        '5D': '5D',
+        '1M': '1M',
+        '3M': '3M',
+        '6M': '6M',
+        '1Y': '1Y',
+        '2Y': '2Y',
+        '5Y': '5Y',
+        // Legacy support
+        '1d': '1D',
+        '5d': '5D',
+        '1m': '1M',
+        '3m': '3M',
+        '6m': '6M',
+        '1y': '1Y',
+        '2y': '2Y',
+        '5y': '5Y'
+      };
 
-    // Generate sample historical data points
-    const data: HistoricalData[] = [];
-    const currentDate = new Date(startDate);
-    const basePrice = 100 + Math.random() * 100;
-    
-    while (currentDate <= endDate) {
-      const volatility = 0.02; // 2% daily volatility
-      const change = (Math.random() - 0.5) * volatility;
-      const price = basePrice * (1 + change);
-      
-      data.push({
-        date: currentDate.toISOString().split('T')[0],
-        open: price * (1 + (Math.random() - 0.5) * 0.01),
-        high: price * (1 + Math.random() * 0.02),
-        low: price * (1 - Math.random() * 0.02),
-        close: price,
-        volume: Math.floor(Math.random() * 10000000) + 1000000
+      const backendPeriod = periodMap[period] || '1Y';
+      const response = await fetch(`http://localhost:8000/api/stocks?symbols=${symbol}&range=${backendPeriod}`, {
+        headers: {
+          'Authorization': 'Bearer dev_token'
+        }
       });
-      
-      currentDate.setDate(currentDate.getDate() + 1);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const stockData = data[symbol];
+
+      if (!stockData || !stockData.timestamps) {
+        throw new Error(`No historical data available for symbol ${symbol}`);
+      }
+
+      return stockData.timestamps.map((timestamp: number, index: number) => ({
+        date: new Date(timestamp).toISOString().split('T')[0],
+        open: Math.round((stockData.open[index] || 0) * 100) / 100,
+        high: Math.round((stockData.high[index] || 0) * 100) / 100,
+        low: Math.round((stockData.low[index] || 0) * 100) / 100,
+        close: Math.round((stockData.close[index] || 0) * 100) / 100,
+        volume: stockData.volume[index] || 0
+      }));
+    } catch (error) {
+      console.error(`Historical data error for ${symbol}:`, error);
+      throw error;
     }
-    
-    return data;
   }
 
   // Search stocks

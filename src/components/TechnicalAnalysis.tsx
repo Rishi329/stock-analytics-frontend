@@ -121,7 +121,7 @@ export default function TechnicalAnalysis() {
     ],
     support: [175.50, 172.80, 168.90],
     resistance: [185.20, 188.70, 192.40],
-    candlestickData: generateCandlestickData(),
+    candlestickData: [],
     news: [
       { title: 'Strong Q4 earnings beat expectations', sentiment: 'positive', impact: 85 },
       { title: 'New product launch delayed', sentiment: 'negative', impact: -45 },
@@ -129,35 +129,6 @@ export default function TechnicalAnalysis() {
     ],
   });
 
-  // Generate sample candlestick data
-  function generateCandlestickData(): CandlestickData[] {
-    const data: CandlestickData[] = [];
-    let price = 175;
-    
-    for (let i = 0; i < 100; i++) {
-      const date = new Date();
-      date.setDate(date.getDate() - (100 - i));
-      
-      const open = price + (Math.random() - 0.5) * 4;
-      const close = open + (Math.random() - 0.5) * 6;
-      const high = Math.max(open, close) + Math.random() * 3;
-      const low = Math.min(open, close) - Math.random() * 3;
-      const volume = Math.floor(Math.random() * 50000000) + 10000000;
-      
-      data.push({
-        date: date.toISOString().split('T')[0],
-        open: Math.round(open * 100) / 100,
-        high: Math.round(high * 100) / 100,
-        low: Math.round(low * 100) / 100,
-        close: Math.round(close * 100) / 100,
-        volume,
-      });
-      
-      price = close;
-    }
-    
-    return data;
-  }
 
   // Calculate moving average
   const calculateMA = (data: CandlestickData[], period: number) => {

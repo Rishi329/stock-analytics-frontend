@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import * as echarts from 'echarts';
-import { dataSourceService, HistoricalData } from '@/services/dataSourceService';
+import { robustStockDataService, HistoricalData } from '@/services/robustStockDataService';
 import { 
   ExpandIcon, 
   ShrinkIcon, 
@@ -23,7 +23,7 @@ interface TradingViewChartProps {
 }
 
 type ChartType = 'line' | 'candlestick' | 'bar';
-type TimeRange = '1d' | '5d' | '1m' | '3m' | '6m' | '1y' | '2y' | '5y';
+type TimeRange = '1D' | '5D' | '1M' | '3M' | '6M' | '1Y' | '2Y' | '5Y' | 'custom';
 
 export default function TradingViewChart({ 
   symbol, 
@@ -37,19 +37,55 @@ export default function TradingViewChart({
   const [data, setData] = useState<HistoricalData[]>([]);
   const [loading, setLoading] = useState(false);
   const [chartType, setChartType] = useState<ChartType>('line');
-  const [timeRange, setTimeRange] = useState<TimeRange>('1y');
+  const [timeRange, setTimeRange] = useState<TimeRange>('1Y');
   const [height, setHeight] = useState(initialHeight);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [showIndicators, setShowIndicators] = useState(false);
+  const [customFromDate, setCustomFromDate] = useState<string>('');
+  const [customToDate, setCustomToDate] = useState<string>('');
 
   // Fetch data when symbol or time range changes
   const fetchData = useCallback(async () => {
     if (!symbol) return;
-    
+
     setLoading(true);
     try {
-      const historicalData = await dataSourceService.getHistoricalData(symbol, timeRange);
+      let historicalData;
+      if (timeRange === 'custom' && customFromDate && customToDate) {
+        // Use custom date range
+        const response = await fetch(`http://localhost:8000/api/stocks?symbols=${symbol}&range=custom&from_date=${customFromDate}&to_date=${customToDate}`, {
+          headers: {
+            'Authorization': 'Bearer dev_token'
+          }
+        });
+        const data = await response.json();
+        const stockData = data[symbol];
+
+        if (stockData && stockData.timestamps) {
+          historicalData = stockData.timestamps.map((timestamp: number, index: number) => ({
+            date: new Date(timestamp).toISOString().split('T')[0],
+            open: Math.round((stockData.open[index] || 0) * 100) / 100,
+            high: Math.round((stockData.high[index] || 0) * 100) / 100,
+            low: Math.round((stockData.low[index] || 0) * 100) / 100,
+            close: Math.round((stockData.close[index] || 0) * 100) / 100,
+            volume: stockData.volume[index] || 0
+          }));
+        } else {
+          historicalData = [];
+        }
+      } else {
+        // Use predefined time range
+        historicalData = await robustStockDataService.getHistoricalData(symbol, timeRange);
+      }
+
+      // Debug logging
+      console.log(`📊 Chart data for ${symbol} (${timeRange}):`, {
+        dataLength: historicalData.length,
+        sampleData: historicalData.slice(0, 3),
+        hasValidData: historicalData.length > 0 && historicalData[0]?.close !== undefined
+      });
+
       setData(historicalData);
     } catch (error) {
       console.error('Error fetching chart data:', error);
@@ -57,7 +93,7 @@ export default function TradingViewChart({
     } finally {
       setLoading(false);
     }
-  }, [symbol, timeRange]);
+  }, [symbol, timeRange, customFromDate, customToDate]);
 
   useEffect(() => {
     fetchData();
@@ -116,7 +152,7 @@ export default function TradingViewChart({
     };
 
     if (chartType === 'candlestick') {
-      seriesData = data.map(item => [item.date, item.open, item.close, item.low, item.high, item.volume]);
+      seriesData = data.map(item => [new Date(item.date).getTime(), item.open, item.close, item.low, item.high, item.volume]);
       seriesConfig = {
         ...seriesConfig,
         type: 'candlestick',
@@ -129,7 +165,7 @@ export default function TradingViewChart({
         }
       };
     } else if (chartType === 'bar') {
-      seriesData = data.map(item => [item.date, item.close]);
+      seriesData = data.map(item => [new Date(item.date).getTime(), item.close]);
       seriesConfig = {
         ...seriesConfig,
         type: 'bar',
@@ -142,7 +178,7 @@ export default function TradingViewChart({
         }
       };
     } else {
-      seriesData = data.map(item => [item.date, item.close]);
+      seriesData = data.map(item => [new Date(item.date).getTime(), item.close]);
       seriesConfig = {
         ...seriesConfig,
         type: 'line',
@@ -253,7 +289,7 @@ export default function TradingViewChart({
           type: 'bar',
           xAxisIndex: 1,
           yAxisIndex: 1,
-          data: data.map(item => [item.date, item.volume]),
+          data: data.map(item => [new Date(item.date).getTime(), item.volume]),
           itemStyle: {
             color: 'rgba(59, 130, 246, 0.6)'
           }
@@ -389,14 +425,15 @@ export default function TradingViewChart({
   };
 
   const timeRangeButtons: { value: TimeRange; label: string }[] = [
-    { value: '1d', label: '1D' },
-    { value: '5d', label: '5D' },
-    { value: '1m', label: '1M' },
-    { value: '3m', label: '3M' },
-    { value: '6m', label: '6M' },
-    { value: '1y', label: '1Y' },
-    { value: '2y', label: '2Y' },
-    { value: '5y', label: '5Y' }
+    { value: '1D', label: '1D' },
+    { value: '5D', label: '5D' },
+    { value: '1M', label: '1M' },
+    { value: '3M', label: '3M' },
+    { value: '6M', label: '6M' },
+    { value: '1Y', label: '1Y' },
+    { value: '2Y', label: '2Y' },
+    { value: '5Y', label: '5Y' },
+    { value: 'custom', label: 'Custom' }
   ];
 
   const chartTypeButtons: { value: ChartType; icon: any; label: string }[] = [
@@ -432,6 +469,33 @@ export default function TradingViewChart({
               </button>
             ))}
           </div>
+
+          {/* Custom Date Range Picker */}
+          {timeRange === 'custom' && (
+            <div className="flex items-center space-x-2 ml-4">
+              <span className="text-sm text-gray-300">From:</span>
+              <input
+                type="date"
+                value={customFromDate}
+                onChange={(e) => setCustomFromDate(e.target.value)}
+                className="px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-sm"
+              />
+              <span className="text-sm text-gray-300">To:</span>
+              <input
+                type="date"
+                value={customToDate}
+                onChange={(e) => setCustomToDate(e.target.value)}
+                className="px-2 py-1 bg-gray-700 border border-gray-600 rounded text-white text-sm"
+              />
+              <button
+                onClick={fetchData}
+                disabled={!customFromDate || !customToDate}
+                className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Apply
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center space-x-2">
@@ -513,7 +577,7 @@ export default function TradingViewChart({
       <div className="px-4 py-2 bg-gray-900 border-t border-gray-700 text-xs text-gray-400">
         <div className="flex justify-between items-center">
           <span>Data points: {data.length}</span>
-          <span>Source: {dataSourceService.getCurrentDataSource()}</span>
+          <span>Source: Yahoo Finance (Backend)</span>
         </div>
       </div>
     </div>

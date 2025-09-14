@@ -85,13 +85,13 @@ export default function AdvancedStockChart({ data, loading, timeRange = '1D' }: 
       return;
     }
 
-    // Prepare candlestick data
+    // Prepare candlestick data using REAL API data
     const candlestickData = stockData.timestamps.map((timestamp, index) => [
       timestamp,
       stockData.open?.[index] || stockData.close[index],
       stockData.close[index],
-      stockData.low?.[index] || stockData.close[index] * 0.995,
-      stockData.high?.[index] || stockData.close[index] * 1.005,
+      stockData.low?.[index] || stockData.close[index],
+      stockData.high?.[index] || stockData.close[index],
       stockData.volume?.[index] || 1000000
     ]);
 

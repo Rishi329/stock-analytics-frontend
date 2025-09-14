@@ -200,9 +200,9 @@ class DataSourceService {
   // Backend API fallback
   private async getQuoteFromYahooBackend(symbol: string): Promise<StockQuote> {
     try {
-      const response = await fetch(`/api/stocks?symbols=${symbol}&range=1D`, {
+      const response = await fetch(`http://localhost:8000/api/stocks?symbols=${symbol}&range=1D`, {
         headers: {
-          'Authorization': 'Bearer mock-token'
+          'Authorization': 'Bearer dev_token'
         }
       });
 
@@ -393,19 +393,19 @@ class DataSourceService {
       };
       
       const backendPeriod = periodMap[period] || '1Y';
-      const response = await fetch(`/api/stocks?symbols=${symbol}&range=${backendPeriod}`, {
+      const response = await fetch(`http://localhost:8000/api/stocks?symbols=${symbol}&range=${backendPeriod}`, {
         headers: {
-          'Authorization': 'Bearer mock-token'
+          'Authorization': 'Bearer dev_token'
         }
       });
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const data = await response.json();
       const stockData = data[symbol];
-      
+
       if (!stockData || !stockData.timestamps) {
         throw new Error(`No historical data available for symbol ${symbol}`);
       }
