@@ -1,26 +1,127 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+    /* Clean Professional Light Theme */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
+    
+    /* GenZ Vibrant Chart Colors */
+    --chart-1: 270 100% 70%;
+    --chart-2: 195 100% 65%;
+    --chart-3: 310 100% 70%;
+    --chart-4: 45 100% 65%;
+    --chart-5: 150 100% 60%;
+    
+    /* Sidebar Colors */
+    --sidebar: 265 50% 96%;
+    --sidebar-foreground: 265 15% 25%;
+    --sidebar-primary: 270 100% 70%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 310 100% 92%;
+    --sidebar-accent-foreground: 265 15% 15%;
+    --sidebar-border: 265 30% 85%;
+    --sidebar-ring: 270 100% 70%;
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    /* GenZ Custom Colors */
+    --neon-pink: 320 100% 65%;
+    --neon-blue: 200 100% 70%;
+    --neon-green: 150 100% 60%;
+    --neon-yellow: 50 100% 65%;
+    --neon-purple: 270 100% 70%;
+    --cyber-dark: 240 50% 8%;
+    --cyber-light: 240 20% 95%;
+  }
+
+  .dark {
+    /* Clean Professional Dark Theme */
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 94.1%;
+    
+    /* Dark Theme Chart Colors */
+    --chart-1: 270 100% 75%;
+    --chart-2: 195 100% 70%;
+    --chart-3: 310 100% 75%;
+    --chart-4: 45 100% 70%;
+    --chart-5: 150 100% 65%;
+    
+    /* Dark Sidebar */
+    --sidebar: 240 50% 6%;
+    --sidebar-foreground: 265 15% 80%;
+    --sidebar-primary: 270 100% 75%;
+    --sidebar-primary-foreground: 240 50% 8%;
+    --sidebar-accent: 240 30% 12%;
+    --sidebar-accent-foreground: 265 15% 90%;
+    --sidebar-border: 240 30% 15%;
+    --sidebar-ring: 270 100% 75%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Clean Custom Styles */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent;
+  }
+
+  /* Scrollbar Styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, hsl(var(--primary)), hsl(var(--accent)));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(var(--accent)), hsl(var(--primary)));
+  }
 }
